@@ -1,0 +1,11 @@
+name: VoidRescue
+version: 1.0.0
+main: com.axena.voidrescue.VoidRescue
+api-version: '1.21.4'
+author: Axey
+description: Drops players back in from the sky when they fall into the void
+website: https://github.com/Axenavi/VoidRescue
+permissions:
+  voidrescue.use:
+    description: Be rescued from the void
+    default: true

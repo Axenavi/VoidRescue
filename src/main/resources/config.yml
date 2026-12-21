@@ -1,0 +1,19 @@
+# Where a rescued player falls:
+#   last-ground - above the last solid block they stood on
+#   same-spot   - straight above where they fell in
+drop-at: last-ground
+
+# How many blocks above the build limit the fall starts.
+drop-height: 20
+
+# Damage taken on landing, before armor and enchantments. 2 = one heart.
+landing-damage: 10.0
+
+# If false, the landing always leaves at least half a heart.
+landing-can-kill: false
+
+# Rescues in a row without touching ground before the void wins.
+max-rescues-without-landing: 3
+
+# Worlds where the void works as normal.
+disabled-worlds: []
