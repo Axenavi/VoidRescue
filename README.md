@@ -17,8 +17,9 @@ When the void starts to hurt a player, they are moved above the build limit over
 
 ## Install
 
-1. Copy `VoidRescue-1.0.0.jar` into your server's `plugins` folder.
-2. Restart the server.
+1. Download `VoidRescue-1.0.0.jar` from the [latest release](https://github.com/Axenavi/VoidRescue/releases/latest).
+2. Copy it into your server's `plugins` folder.
+3. Restart the server.
 
 To build it yourself, run `mvn package`. The jar is created in `target`.
 
