@@ -1,4 +1,8 @@
+<img src="assets/icon.png" width="128" alt="">
+
 # VoidRescue
+
+[![Build](https://github.com/Axenavi/VoidRescue/actions/workflows/build.yml/badge.svg)](https://github.com/Axenavi/VoidRescue/actions/workflows/build.yml)
 
 A Paper plugin that saves players who fall into the void. They drop back in from the sky and take some damage when they land, so falling is a scare instead of a lost inventory.
 
@@ -17,11 +21,11 @@ When the void starts to hurt a player, they are moved above the build limit over
 
 ## Install
 
-1. Download `VoidRescue-1.0.0.jar` from the [latest release](https://github.com/Axenavi/VoidRescue/releases/latest).
+1. Download the `VoidRescue` jar from the [latest release](https://github.com/Axenavi/VoidRescue/releases/latest).
 2. Copy it into your server's `plugins` folder.
 3. Restart the server.
 
-To build it yourself, run `mvn package`. The jar is created in `target`.
+To build and test it yourself, run `mvn package`. The jar is created in `target`.
 
 ## Configuration
 
@@ -35,10 +39,15 @@ Edit `plugins/VoidRescue/config.yml`, then restart the server:
 | `landing-can-kill` | `false` | If `false`, landing always leaves at least half a heart. |
 | `max-rescues-without-landing` | `3` | Rescues in a row before the void wins. |
 | `disabled-worlds` | none | Worlds where the void works as normal. |
+| `check-for-updates` | `true` | Looks for a newer version when the server starts. |
 
 ## Permission
 
 `voidrescue.use` lets a player be rescued. Everyone has it by default.
+
+## Update notices
+
+On startup, the plugin looks at this repository's latest release page. If there is a newer version, it says so in the console and to players with `voidrescue.update` (operators by default). It never downloads anything.
 
 ## License
 

@@ -1,0 +1,63 @@
+# To release: raise the version in pom.xml, push, then push a tag with what is new as its message:
+#   git tag -a v1.2.0 -m "Fixes ..."
+#   git push origin v1.2.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B -ntp package
+      - name: Check the version and read what is new
+        run: |
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "v$version" != "$GITHUB_REF_VoidRescue" ]; then
+            echo "::error::The tag is $GITHUB_REF_VoidRescue, but pom.xml says $version."
+            exit 1
+          fi
+          # The checkout only keeps the commit, not the tag's message.
+          git fetch -q --force --depth=1 origin "refs/tags/$GITHUB_REF_VoidRescue:refs/tags/$GITHUB_REF_VoidRescue"
+          git tag -l --format='%(contents)' "$GITHUB_REF_VoidRescue" > notes.md
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_VoidRescue" "target/VoidRescue-$VERSION.jar" --verify-tag --title "VoidRescue $VERSION" --notes-file notes.md
+      # Needs a Hangar API key that may create versions, saved as the secret HANGAR_API_KEY.
+      - name: Publish on Hangar
+        env:
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+          PAPER_VERSIONS: '["1.21.4-1.21.11", "26.1-26.4.1"]'
+        run: |
+          if [ -z "$HANGAR_API_KEY" ]; then
+            echo "::warning::Not published on Hangar, because there is no HANGAR_API_KEY secret."
+            exit 0
+          fi
+          api=https://hangar.papermc.io/api/v1
+          token=$(curl -sS --fail-with-body -X POST --url-query "apiKey=$HANGAR_API_KEY" "$api/authenticate" | jq -r .token)
+          echo "::add-mask::$token"
+          jq -n --arg version "$VERSION" --rawfile notes notes.md --argjson paper "$PAPER_VERSIONS" '{
+            version: $version, channel: "Release", description: $notes,
+            files: [{platforms: ["PAPER"]}],
+            platformDependencies: {PAPER: $paper}, pluginDependencies: {}
+          }' > version.json
+          curl -sS --fail-with-body -H "Authorization: HangarAuth $token" \
+            -F "versionUpload=<version.json;type=application/json" \
+            -F "files=@target/VoidRescue-$VERSION.jar;type=application/java-archive" \
+            "$api/projects/VoidRescue/upload"

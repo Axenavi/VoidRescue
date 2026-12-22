@@ -1,0 +1,32 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B -ntp package
+      # The test server skips a test when it does not support something.
+      - name: Check that no test was skipped
+        run: '! grep -l "<skipped" target/surefire-reports/*.xml'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: VoidRescue
+          path: target/VoidRescue-*.jar
+          if-no-files-found: error
