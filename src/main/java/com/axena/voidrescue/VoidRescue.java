@@ -39,6 +39,11 @@ public class VoidRescue extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        if (getConfig().getBoolean("check-for-updates", true)) {
+            UpdateCheck updates = new UpdateCheck(this, "Axenavi/VoidRescue", "voidrescue.update");
+            Bukkit.getPluginManager().registerEvents(updates, this);
+            updates.start();
+        }
         dropAtLastGround = !"same-spot".equalsIgnoreCase(getConfig().getString("drop-at"));
         dropHeight = Math.max(0, getConfig().getInt("drop-height", 20));
         landingDamage = Math.max(0, getConfig().getDouble("landing-damage", 10));

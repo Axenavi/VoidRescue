@@ -17,3 +17,6 @@ max-rescues-without-landing: 3
 
 # Worlds where the void works as normal.
 disabled-worlds: []
+
+# Look for a newer version when the server starts, and tell admins about it.
+check-for-updates: true

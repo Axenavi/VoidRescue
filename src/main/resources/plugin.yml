@@ -1,5 +1,5 @@
 name: VoidRescue
-version: 1.0.0
+version: '${project.version}'
 main: com.axena.voidrescue.VoidRescue
 api-version: '1.21.4'
 author: Axey
@@ -9,3 +9,6 @@ permissions:
   voidrescue.use:
     description: Be rescued from the void
     default: true
+  voidrescue.update:
+    description: Be told about new versions
+    default: op
