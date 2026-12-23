@@ -6,12 +6,37 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # Runs before anything is published. Started by hand from the Actions tab, this is all that runs.
+  hangar-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the Hangar key
+        env:
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+        run: |
+          key=$(printf %s "$HANGAR_API_KEY" | tr -d '[:space:]')
+          if [ -z "$key" ]; then
+            echo "::warning::There is no HANGAR_API_KEY secret, so releases only go to GitHub."
+            exit 0
+          fi
+          answer=$(curl -sS -X POST --url-query "apiKey=$key" https://hangar.papermc.io/api/v1/authenticate)
+          if ! jq -e .token <<< "$answer" > /dev/null; then
+            echo "::error::Hangar does not accept HANGAR_API_KEY: $(jq -r .message <<< "$answer")"
+            exit 1
+          fi
+          echo "Hangar accepts the key."
+
   release:
+    needs: hangar-key
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,19 +63,20 @@ jobs:
       - name: Publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "target/VoidRescue-$VERSION.jar" --verify-tag --title "VoidRescue $VERSION" --notes-file notes.md
+        run: gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" "target/VoidRescue-$VERSION.jar" --verify-tag --title "VoidRescue $VERSION" --notes-file notes.md
       # Needs a Hangar API key that may create versions, saved as the secret HANGAR_API_KEY.
       - name: Publish on Hangar
         env:
           HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
           PAPER_VERSIONS: '["1.21.4-1.21.11", "26.1-26.4.1"]'
         run: |
-          if [ -z "$HANGAR_API_KEY" ]; then
+          key=$(printf %s "$HANGAR_API_KEY" | tr -d '[:space:]')
+          if [ -z "$key" ]; then
             echo "::warning::Not published on Hangar, because there is no HANGAR_API_KEY secret."
             exit 0
           fi
           api=https://hangar.papermc.io/api/v1
-          token=$(curl -sS --fail-with-body -X POST --url-query "apiKey=$HANGAR_API_KEY" "$api/authenticate" | jq -r .token)
+          token=$(curl -sS --fail-with-body -X POST --url-query "apiKey=$key" "$api/authenticate" | jq -r .token)
           echo "::add-mask::$token"
           jq -n --arg version "$VERSION" --rawfile notes notes.md --argjson paper "$PAPER_VERSIONS" '{
             version: $version, channel: "Release", description: $notes,
