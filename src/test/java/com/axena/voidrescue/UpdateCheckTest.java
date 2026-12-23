@@ -65,4 +65,13 @@ class UpdateCheckTest {
         updates.tell(player);
         assertNull(player.nextMessage());
     }
+
+    @Test
+    void saysNothingWhenTurnedOff() {
+        player.setOp(true);
+        updates.found("1.3.0");
+        updates.setEnabled(false);
+        updates.tell(player);
+        assertNull(player.nextMessage());
+    }
 }

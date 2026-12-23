@@ -32,6 +32,7 @@ public class VoidRescue extends JavaPlugin implements Listener {
     /** Players still falling after a rescue, with the number of rescues since they last landed. */
     private final Map<UUID, Integer> falling = new HashMap<>();
 
+    private UpdateCheck updates;
     private boolean dropAtLastGround;
     private int dropHeight;
     private double landingDamage;
@@ -43,20 +44,23 @@ public class VoidRescue extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         new Metrics(this, BSTATS_ID);
-        if (getConfig().getBoolean("check-for-updates", true)) {
-            UpdateCheck updates = new UpdateCheck(this, "Axenavi/VoidRescue", "voidrescue.update");
-            Bukkit.getPluginManager().registerEvents(updates, this);
-            updates.start();
-        }
+        updates = new UpdateCheck(this, "Axenavi/VoidRescue", "voidrescue.update");
+        Bukkit.getPluginManager().registerEvents(updates, this);
+        loadSettings();
+        getCommand("voidrescue").setExecutor(new ReloadCommand(this, this::loadSettings));
+
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getScheduler().runTaskTimer(this, this::checkPlayers, CHECK_INTERVAL_TICKS, CHECK_INTERVAL_TICKS);
+    }
+
+    private void loadSettings() {
         dropAtLastGround = !"same-spot".equalsIgnoreCase(getConfig().getString("drop-at"));
         dropHeight = Math.max(0, getConfig().getInt("drop-height", 20));
         landingDamage = Math.max(0, getConfig().getDouble("landing-damage", 10));
         landingCanKill = getConfig().getBoolean("landing-can-kill", false);
         maxRescues = Math.max(1, getConfig().getInt("max-rescues-without-landing", 3));
         disabledWorlds = new HashSet<>(getConfig().getStringList("disabled-worlds"));
-
-        Bukkit.getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTaskTimer(this, this::checkPlayers, CHECK_INTERVAL_TICKS, CHECK_INTERVAL_TICKS);
+        updates.setEnabled(getConfig().getBoolean("check-for-updates", true));
     }
 
     private void checkPlayers() {

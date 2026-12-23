@@ -29,7 +29,7 @@ To build and test it yourself, run `mvn package`. The jar is created in `target`
 
 ## Configuration
 
-Edit `plugins/VoidRescue/config.yml`, then restart the server:
+Edit `plugins/VoidRescue/config.yml`, then run `/voidrescue reload`:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -44,6 +44,12 @@ Edit `plugins/VoidRescue/config.yml`, then restart the server:
 ## Permission
 
 `voidrescue.use` lets a player be rescued. Everyone has it by default.
+
+## Command
+
+| Command | Permission | Default | What it does |
+| --- | --- | --- | --- |
+| `/voidrescue reload` | `voidrescue.reload` | Operators | Applies changes to `config.yml` without a restart. If the file has a mistake, the old settings stay. |
 
 ## Update notices
 

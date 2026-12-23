@@ -5,10 +5,18 @@ api-version: '1.21.4'
 author: Axey
 description: Drops players back in from the sky when they fall into the void
 website: https://github.com/Axenavi/VoidRescue
+commands:
+  voidrescue:
+    description: Reload the config
+    usage: /voidrescue reload
+    permission: voidrescue.reload
 permissions:
   voidrescue.use:
     description: Be rescued from the void
     default: true
+  voidrescue.reload:
+    description: Reload the config
+    default: op
   voidrescue.update:
     description: Be told about new versions
     default: op

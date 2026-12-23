@@ -13,7 +13,9 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -141,5 +143,20 @@ class VoidRescueTest {
         enable("");
         player.teleport(new Location(world, 0, 70, 0));
         assertFalse(damage(DamageCause.VOID, 4).isCancelled());
+    }
+
+    private void reload(String config) throws IOException {
+        var folder = server.getPluginManager().getPlugin("VoidRescue").getDataFolder().toPath();
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("config.yml"), "check-for-updates: false\n" + config);
+        server.dispatchCommand(server.getConsoleSender(), "voidrescue reload");
+    }
+
+    @Test
+    void reloadAppliesNewSettings() throws IOException {
+        enable("disabled-worlds: [world]");
+        assertFalse(fallIntoVoid().isCancelled());
+        reload("disabled-worlds: []");
+        assertTrue(fallIntoVoid().isCancelled());
     }
 }

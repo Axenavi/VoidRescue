@@ -17,7 +17,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.logging.Level;
 
-/** Looks for a newer release once, when the server starts. It never downloads anything. */
+/** Looks for a newer release once. It never downloads anything. */
 public class UpdateCheck implements Listener {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
@@ -27,6 +27,8 @@ public class UpdateCheck implements Listener {
     private final String permission;
     /** Set from a background thread. Null until a newer version is found. */
     private volatile String newVersion;
+    private boolean started;
+    private boolean enabled = true;
 
     public UpdateCheck(JavaPlugin plugin, String repository, String permission) {
         this.plugin = plugin;
@@ -34,7 +36,16 @@ public class UpdateCheck implements Listener {
         this.permission = permission;
     }
 
-    public void start() {
+    /** Called on startup and after a reload. */
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+        if (enabled && !started) {
+            started = true;
+            start();
+        }
+    }
+
+    private void start() {
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 found(fetchLatest());
@@ -70,7 +81,7 @@ public class UpdateCheck implements Listener {
 
     public void tell(Player player) {
         String latest = newVersion;
-        if (latest == null || !player.hasPermission(permission)) return;
+        if (!enabled || latest == null || !player.hasPermission(permission)) return;
         player.sendMessage(Component.text(plugin.getName() + " " + latest + " is available. Click to open the download page.",
                 NamedTextColor.YELLOW).clickEvent(ClickEvent.openUrl(latestUrl)));
     }
