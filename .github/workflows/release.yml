@@ -27,18 +27,18 @@ jobs:
       - name: Check the version and read what is new
         run: |
           version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
-          if [ "v$version" != "$GITHUB_REF_VoidRescue" ]; then
-            echo "::error::The tag is $GITHUB_REF_VoidRescue, but pom.xml says $version."
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but pom.xml says $version."
             exit 1
           fi
           # The checkout only keeps the commit, not the tag's message.
-          git fetch -q --force --depth=1 origin "refs/tags/$GITHUB_REF_VoidRescue:refs/tags/$GITHUB_REF_VoidRescue"
-          git tag -l --format='%(contents)' "$GITHUB_REF_VoidRescue" > notes.md
+          git fetch -q --force --depth=1 origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_VoidRescue" "target/VoidRescue-$VERSION.jar" --verify-tag --title "VoidRescue $VERSION" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" "target/VoidRescue-$VERSION.jar" --verify-tag --title "VoidRescue $VERSION" --notes-file notes.md
       # Needs a Hangar API key that may create versions, saved as the secret HANGAR_API_KEY.
       - name: Publish on Hangar
         env:
