@@ -1,5 +1,6 @@
 package com.axena.voidrescue;
 
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -23,6 +24,8 @@ import java.util.UUID;
 
 public class VoidRescue extends JavaPlugin implements Listener {
 
+    private static final int BSTATS_ID = 36209;
+
     private static final long CHECK_INTERVAL_TICKS = 5L;
 
     private final Map<UUID, Location> lastGround = new HashMap<>();
@@ -39,6 +42,7 @@ public class VoidRescue extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        new Metrics(this, BSTATS_ID);
         if (getConfig().getBoolean("check-for-updates", true)) {
             UpdateCheck updates = new UpdateCheck(this, "Axenavi/VoidRescue", "voidrescue.update");
             Bukkit.getPluginManager().registerEvents(updates, this);
